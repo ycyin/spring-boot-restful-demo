@@ -1,0 +1,27 @@
+# Nacos 服务发现 + 配置中心
+# Spring Cloud Alibaba 2021.0.1.0 起使用 spring.config.import 加载远程配置，不再需要 bootstrap.yml
+spring:
+  config:
+    import:
+      # optional 表示 Nacos 不可用或配置不存在时不阻止应用启动；本地 application.yml 作为兜底
+      - 'optional:nacos:${spring.application.name}.yaml?group=${NACOS_CONFIG_GROUP:DEFAULT_GROUP}&refreshEnabled=true'
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_DISCOVERY_GROUP:DEFAULT_GROUP}
+        enabled: ${NACOS_DISCOVERY_ENABLED:true}
+        # 注册失败时仅记录日志，不阻止应用启动；生产环境可设为 true
+        fail-fast: ${NACOS_DISCOVERY_FAIL_FAST:false}
+        failure-tolerance-enabled: true
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_CONFIG_GROUP:DEFAULT_GROUP}
+        enabled: ${NACOS_CONFIG_ENABLED:true}
+        file-extension: yaml

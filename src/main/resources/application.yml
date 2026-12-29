@@ -1,8 +1,16 @@
 server:
   port: 8081
 spring:
+  application:
+    name: spring-boot-restful-demo
   profiles:
-    active: kafka
+    # 默认启用 Kafka + Nacos + Redis 单节点；切换 Redis 模式时替换 redis-standalone 即可
+    # 例如：SPRING_PROFILES_ACTIVE=kafka,nacos,redis-cluster
+    active: ${SPRING_PROFILES_ACTIVE:kafka,nacos,redis-standalone}
+  mvc:
+    # Springfox 3.0.0 与 Spring Boot 2.6 的 PathPatternParser 不兼容，使用 AntPathMatcher
+    pathmatch:
+      matching-strategy: ant_path_matcher
   devtools:
     restart:
       enabled: true  #设置开启热部署
@@ -48,3 +56,8 @@ swagger:
 
   license: "Apache License, Version 2.0"
   license-url: "https://www.apache.org/licenses/LICENSE-2.0.html"
+
+# 演示配置：可被 Nacos 配置中心（dataId=spring-boot-restful-demo.yaml）中的同名配置覆盖并动态刷新
+demo:
+  nacos:
+    message: ${DEMO_NACOS_MESSAGE:local-fallback}

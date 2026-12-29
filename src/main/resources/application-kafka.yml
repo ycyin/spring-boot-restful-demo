@@ -1,14 +1,24 @@
+# Kafka 连接配置：默认以 PLAINTEXT 连接本机 9092 端口
+# 如果 Kafka 集群开启了 SASL 认证，请额外激活 kafka-sasl profile（见 application-kafka-sasl.yml）
 spring:
   kafka:
-    consumer:
-      bootstrap-servers: 172.30.167.109:9092
-      properties:
-        security.protocol: SASL_PLAINTEXT
-        sasl.mechanism: SCRAM-SHA-512
-        sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="ycyin" password="ycyin@123!";
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
     producer:
-      bootstrap-servers: 172.30.167.109:9092
-      properties:
-        security.protocol: SASL_PLAINTEXT
-        sasl.mechanism: SCRAM-SHA-512
-        sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="ycyin" password="ycyin@123!";
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: ${KAFKA_ACKS:all}
+      retries: ${KAFKA_RETRIES:3}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:webGroup}
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: batch
+
+app:
+  kafka:
+    topic: ${KAFKA_TOPIC:TOPIC_Y}
+    send-timeout-ms: ${KAFKA_SEND_TIMEOUT_MS:5000}
+    # 设为 false 时只启动生产者，不启动 @KafkaListener 消费容器
+    listener-auto-startup: ${KAFKA_LISTENER_AUTO_STARTUP:true}

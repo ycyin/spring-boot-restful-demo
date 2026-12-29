@@ -20,6 +20,12 @@ public class ApiException extends RuntimeException {
         this.msg = responseCode.getMsg();
     }
 
+    public ApiException(ResponseCode responseCode, String msg) {
+        super(msg);
+        this.code = responseCode.getCode();
+        this.msg = msg;
+    }
+
     public int getCode() {
         return code;
     }

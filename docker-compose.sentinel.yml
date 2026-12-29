@@ -1,0 +1,99 @@
+# 本地开发用 Redis 哨兵模式：1 主 1 从 2 哨兵
+# 启动前请先停止占用 6379 的 redis-standalone：docker compose stop redis-standalone
+# 启动：docker compose -f docker-compose.sentinel.yml up -d
+# 停止：docker compose -f docker-compose.sentinel.yml down
+#
+# 说明：容器内通过 host.docker.internal 访问宿主机映射端口，便于宿主机上的应用获取
+# Sentinel 返回的 master 地址。Docker Desktop（Windows/macOS）可直接使用；Linux 需保证
+# 宿主机也能解析 host.docker.internal（或直接使用本机安装的 Redis/Sentinel）。
+services:
+  redis-master:
+    image: redis:7.2-alpine
+    container_name: demo-redis-master
+    command:
+      - redis-server
+      - --port
+      - "6379"
+      - --protected-mode
+      - "no"
+      - --replica-announce-ip
+      - host.docker.internal
+      - --replica-announce-port
+      - "6379"
+    ports:
+      - "6379:6379"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  redis-replica:
+    image: redis:7.2-alpine
+    container_name: demo-redis-replica
+    depends_on:
+      - redis-master
+    command:
+      - redis-server
+      - --port
+      - "6379"
+      - --protected-mode
+      - "no"
+      - --replicaof
+      - host.docker.internal
+      - "6379"
+      - --replica-announce-ip
+      - host.docker.internal
+      - --replica-announce-port
+      - "6380"
+    ports:
+      - "6380:6379"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  redis-sentinel-1:
+    image: redis:7.2-alpine
+    container_name: demo-redis-sentinel-1
+    depends_on:
+      - redis-master
+      - redis-replica
+    ports:
+      - "26379:26379"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - sh
+      - -c
+      - |
+        cat > /tmp/sentinel.conf <<'EOF'
+        port 26379
+        sentinel resolve-hostnames yes
+        sentinel announce-hostnames yes
+        sentinel monitor mymaster host.docker.internal 6379 1
+        sentinel down-after-milliseconds mymaster 5000
+        sentinel failover-timeout mymaster 10000
+        sentinel parallel-syncs mymaster 1
+        EOF
+        exec redis-server /tmp/sentinel.conf --sentinel
+
+  redis-sentinel-2:
+    image: redis:7.2-alpine
+    container_name: demo-redis-sentinel-2
+    depends_on:
+      - redis-master
+      - redis-replica
+    ports:
+      - "26380:26380"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - sh
+      - -c
+      - |
+        cat > /tmp/sentinel.conf <<'EOF'
+        port 26380
+        sentinel resolve-hostnames yes
+        sentinel announce-hostnames yes
+        sentinel monitor mymaster host.docker.internal 6379 1
+        sentinel down-after-milliseconds mymaster 5000
+        sentinel failover-timeout mymaster 10000
+        sentinel parallel-syncs mymaster 1
+        EOF
+        exec redis-server /tmp/sentinel.conf --sentinel

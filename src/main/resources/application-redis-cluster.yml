@@ -1,0 +1,20 @@
+# Redis Cluster 模式（Redis Cluster 只支持 database 0）
+spring:
+  redis:
+    password: ${REDIS_PASSWORD:}
+    timeout: 3s
+    connect-timeout: 3s
+    cluster:
+      nodes: ${REDIS_CLUSTER_NODES:127.0.0.1:7000,127.0.0.1:7001,127.0.0.1:7002,127.0.0.1:7003,127.0.0.1:7004,127.0.0.1:7005}
+      max-redirects: 3
+    lettuce:
+      pool:
+        enabled: true
+        max-active: 16
+        max-idle: 8
+        min-idle: 0
+        max-wait: 2s
+
+app:
+  redis:
+    mode: cluster

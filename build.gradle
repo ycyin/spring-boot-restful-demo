@@ -1,6 +1,6 @@
 plugins {
     id 'org.springframework.boot' version '2.6.3'
-    id 'io.spring.dependency-management' version '1.0.9.RELEASE'
+    id 'io.spring.dependency-management' version '1.0.11.RELEASE'
     id 'java'
 }
 
@@ -8,21 +8,49 @@ group = 'com.yyc.demo'
 version = '1.0'
 sourceCompatibility = '1.8'
 
+ext {
+    springCloudVersion = '2021.0.1'
+    springCloudAlibabaVersion = '2021.0.1.0'
+}
+
+// Spring Boot 2.6.3 默认管理 Lettuce 6.1.6，其集群拓扑解析 INFO 时使用 Properties.load，
+// 会把 Windows 版 Redis 返回的 C:\... 路径中的反斜杠当作转义符而报错；
+// 6.2.7 改为正则解析（兼容 Java 8 与 Spring Data Redis 2.6.x）。
+ext['lettuce.version'] = '6.2.7.RELEASE'
+
 repositories {
     mavenLocal()
     maven { url "https://maven.aliyun.com/repository/public" }
     mavenCentral()
 }
 
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+        mavenBom "com.alibaba.cloud:spring-cloud-alibaba-dependencies:${springCloudAlibabaVersion}"
+    }
+}
+
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter'
     implementation 'org.springframework.boot:spring-boot-devtools'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    implementation 'javax.validation:validation-api'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation "io.springfox:springfox-boot-starter:3.0.0"
     implementation 'com.h2database:h2'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.kafka:spring-kafka'
+
+    // Redis：Lettuce 连接池 + Spring Data Redis
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.apache.commons:commons-pool2'
+
+    // Nacos：服务注册发现 + 配置中心
+    implementation 'com.alibaba.cloud:spring-cloud-starter-alibaba-nacos-discovery'
+    implementation 'com.alibaba.cloud:spring-cloud-starter-alibaba-nacos-config'
+
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+
     testImplementation('org.springframework.boot:spring-boot-starter-test') {
         exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
     }

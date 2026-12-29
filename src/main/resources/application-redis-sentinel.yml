@@ -1,0 +1,23 @@
+# Redis 哨兵模式
+# password 为 Redis 数据节点密码，sentinel.password 为哨兵节点自身密码（未开启认证时留空）
+spring:
+  redis:
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DATABASE:0}
+    timeout: 3s
+    connect-timeout: 3s
+    sentinel:
+      master: ${REDIS_SENTINEL_MASTER:mymaster}
+      nodes: ${REDIS_SENTINEL_NODES:127.0.0.1:26379,127.0.0.1:26380}
+      password: ${REDIS_SENTINEL_PASSWORD:}
+    lettuce:
+      pool:
+        enabled: true
+        max-active: 16
+        max-idle: 8
+        min-idle: 0
+        max-wait: 2s
+
+app:
+  redis:
+    mode: sentinel

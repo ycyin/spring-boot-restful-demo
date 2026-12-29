@@ -1,0 +1,11 @@
+# Kafka SASL 认证配置（按需激活 kafka-sasl profile，例如在 SPRING_PROFILES_ACTIVE 中追加 kafka-sasl）
+# 示例（SCRAM-SHA-512）：
+#   KAFKA_SECURITY_PROTOCOL=SASL_PLAINTEXT
+#   KAFKA_SASL_MECHANISM=SCRAM-SHA-512
+#   KAFKA_SASL_JAAS_CONFIG=org.apache.kafka.common.security.scram.ScramLoginModule required username="xxx" password="xxx";
+spring:
+  kafka:
+    properties:
+      security.protocol: ${KAFKA_SECURITY_PROTOCOL:SASL_PLAINTEXT}
+      sasl.mechanism: ${KAFKA_SASL_MECHANISM:SCRAM-SHA-512}
+      sasl.jaas.config: ${KAFKA_SASL_JAAS_CONFIG:}

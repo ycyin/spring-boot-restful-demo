@@ -1,0 +1,23 @@
+# 测试环境不依赖外部 Kafka / Nacos / Redis 服务：
+# 关闭 Nacos、Kafka 监听器自动启动；Redis 连接为懒连接，查询 /redis/info 也不会真正连接
+spring:
+  cloud:
+    discovery:
+      enabled: false
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+        import-check:
+          enabled: false
+  kafka:
+    bootstrap-servers: 127.0.0.1:9092
+
+app:
+  kafka:
+    topic: TOPIC_Y
+    send-timeout-ms: 1000
+    listener-auto-startup: false
+  redis:
+    mode: standalone
