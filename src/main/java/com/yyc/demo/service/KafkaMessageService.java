@@ -78,7 +78,7 @@ public class KafkaMessageService {
      * 监听演示 topic，消费结果保存在内存中，可通过 GET /kafka/messages 查看。
      */
     @KafkaListener(id = "webGroup", topics = "${app.kafka.topic:TOPIC_Y}",
-            autoStartup = "${app.kafka.listener-auto-startup:true}")
+            autoStartup = "${app.kafka.listener-auto-startup:false}")
     public void listen(ConsumerRecord<String, String> record) {
         log.info("Kafka 收到消息 topic={}, partition={}, offset={}, value={}",
                 record.topic(), record.partition(), record.offset(), record.value());

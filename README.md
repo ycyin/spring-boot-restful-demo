@@ -63,7 +63,23 @@ docker compose -f docker-compose.sentinel.yml up -d
 gradlew.bat bootRun
 ```
 
-默认激活 Profile：`kafka,nacos,redis-standalone`，对应本机地址：
+默认**不激活任何中间件 Profile**，应用启动时不会连接 Kafka / Nacos / Redis。需要联调哪个组件，就通过 `SPRING_PROFILES_ACTIVE` 只开启对应 Profile：
+
+```bash
+# 只测试 Kafka
+SPRING_PROFILES_ACTIVE=kafka ./gradlew bootRun
+
+# 只测试 Nacos
+SPRING_PROFILES_ACTIVE=nacos ./gradlew bootRun
+
+# 只测试 Redis 单节点
+SPRING_PROFILES_ACTIVE=redis-standalone ./gradlew bootRun
+
+# 同时测试 Kafka + Nacos + Redis 单节点
+SPRING_PROFILES_ACTIVE=kafka,nacos,redis-standalone ./gradlew bootRun
+```
+
+对应本机默认地址：
 
 - Kafka：`127.0.0.1:9092`
 - Nacos：`127.0.0.1:8848`
@@ -75,13 +91,13 @@ gradlew.bat bootRun
 - H2 Console：<http://localhost:8081/h2-console/>
 - Nacos 控制台：<http://localhost:8848/nacos>（默认账号密码 `nacos` / `nacos`）
 
-> 即使 Kafka / Nacos / Redis 暂时没有启动，应用也可以启动；调用对应接口时会返回明确的失败信息。Kafka 消费者会周期性重连并打印 WARN 日志。
+> 即使开启 Profile 后 Kafka / Nacos / Redis 暂时没有启动，应用也可以启动；调用对应接口时会返回明确的失败信息。Kafka 消费者会周期性重连并打印 WARN 日志。
 
 ## 配置说明
 
 | 文件 | 作用 |
 | --- | --- |
-| `application.yml` | 应用名、默认 Profile、Swagger、H2、JPA、本地兜底配置 |
+| `application.yml` | 应用名、Swagger、H2、JPA、本地兜底配置（默认关闭 Nacos 自动连接） |
 | `application-kafka.yml` | Kafka 地址、序列化器、消费组、Topic、发送超时等 |
 | `application-kafka-sasl.yml` | Kafka SASL 认证配置（按需激活 `kafka-sasl` Profile） |
 | `application-nacos.yml` | Nacos 服务发现、配置中心、`spring.config.import` |
@@ -94,7 +110,7 @@ gradlew.bat bootRun
 Redis 三种模式**只能同时激活一个**，切换时同时保留 `kafka`、`nacos`（如果不需要可去掉）：
 
 ```bash
-# 单节点（默认）
+# 单节点
 SPRING_PROFILES_ACTIVE=kafka,nacos,redis-standalone ./gradlew bootRun
 
 # Cluster
